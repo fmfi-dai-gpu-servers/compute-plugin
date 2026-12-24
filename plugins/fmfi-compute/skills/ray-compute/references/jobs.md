@@ -2,7 +2,7 @@
 
 Resolve the absolute path to `scripts/ray_jobs.py` from the installed skill location. In these examples, `$RUNNER` is that path. Run from the user's workload project root. Use a private temporary file, outside the project, for `$PLAN`.
 
-Preparation needs local Python 3.11 and the personal cluster address in the environment. It makes no Ray request and does not need a token.
+Preparation needs local Python 3.11 and the personal cluster address. Use the [local credential helper](credentials.md) to save the address and token. Preparation makes zero Ray requests and only uses the address.
 
 ```sh
 python3.11 "$RUNNER" prepare --entrypoint 'python train.py' \

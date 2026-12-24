@@ -12,6 +12,8 @@ import re
 import sys
 import time
 
+from fmfi_credentials import CredentialsError, FIELDS, load_settings
+
 TRACKING_URI = "https://mlflow.c.dai.fmph.uniba.sk"
 MARKER = "FMFI_RESULT_JSON="
 
@@ -56,10 +58,11 @@ def parse_result(path):
 
 
 def mlflow_client():
-    if not os.environ.get("MLFLOW_TRACKING_USERNAME") or not os.environ.get("MLFLOW_TRACKING_PASSWORD"):
-        raise ResultError("Set the MLflow username and access token in your private local terminal.")
-    if os.environ.get("MLFLOW_TRACKING_TOKEN"):
-        raise ResultError("Unset MLFLOW_TRACKING_TOKEN for the FMFI username and access-token login.")
+    credentials = load_settings("mlflow")
+    if not all(credentials):
+        raise ResultError("Save the MLflow username and access token with fmfi_credentials.py mlflow.")
+    os.environ.pop("MLFLOW_TRACKING_TOKEN", None)
+    os.environ.update(zip(FIELDS["mlflow"], credentials))
     os.environ["MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT"] = "true"
     from mlflow import MlflowClient
 
@@ -141,7 +144,7 @@ def main():
             }
         else:
             result = publish(args, summary)
-    except ResultError as error:
+    except (ResultError, CredentialsError) as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 1
     print(json.dumps(result, allow_nan=False))

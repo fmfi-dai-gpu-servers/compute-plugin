@@ -8,19 +8,9 @@ Use [FMFI MLflow](https://mlflow.c.dai.fmph.uniba.sk) to compare metrics and par
 2. Open the experiment that will receive the run. Ask the platform admin for read and edit access if you cannot see or write to the experiment.
 3. Open [MLflow permissions](https://mlflow.c.dai.fmph.uniba.sk/oidc/permissions).
 4. Select **Generate Access Token**. Ask the platform admin about API access if this control is unavailable.
-5. Keep the token in the private terminal that runs the publisher.
+5. Save the username and access token with the [local credential helper](credentials.md).
 
-Set the username to your MLflow account name. Use the MLflow access token as the password. In Bash or Zsh, read the token without echoing it.
-
-```sh
-export MLFLOW_TRACKING_USERNAME='your-mlflow-username'
-printf 'MLflow access token: '
-read -rs MLFLOW_TRACKING_PASSWORD
-printf '\n'
-export MLFLOW_TRACKING_PASSWORD
-```
-
-Use a fresh terminal for the publisher if your shell already uses `MLFLOW_TRACKING_TOKEN` for another server. The helper connects to `https://mlflow.c.dai.fmph.uniba.sk`. The two authentication variables belong in the local process environment. Keep them out of the Ray working directory, job arguments, and runtime environment. Ray job metadata can expose runtime environment values to API readers.
+The publisher reads the saved credentials when it connects to FMFI MLflow. The token stays in the local publisher process during use. Keep it out of the Ray working directory, job arguments, and runtime environment. Ray job metadata can expose runtime environment values to API readers.
 
 ## Emit a small result from Ray
 
@@ -42,7 +32,7 @@ Use finite numeric metrics and scalar parameters. Keep the line short so it fits
 
 Resolve `ray_jobs.py` and `publish_mlflow.py` under the installed skill's `scripts/` directory. Set `RUNNER` and `PUBLISHER` to their absolute paths. Set `JOB_ID` to the Ray submission ID and `EXPERIMENT` to the exact name of an existing writable experiment.
 
-Check that the job succeeded. In the terminal with the Compute Hub exports, save the runner's log response to a private temporary file.
+Check that the job succeeded. With Ray setup complete, save the runner's log response to a private temporary file.
 
 ```sh
 uv run --no-project "$RUNNER" status "$JOB_ID"
@@ -56,7 +46,7 @@ Preview the data and target. This command uses local Python and makes zero reque
 python3.11 "$PUBLISHER" --logs "$LOG_JSON" --experiment "$EXPERIMENT" --preview
 ```
 
-If the user asks the assistant to publish, show the experiment and the exact metrics and parameters first. Get approval for the MLflow write. Then use the terminal with the MLflow credentials.
+If the user asks the assistant to publish, show the experiment and the exact metrics and parameters first. Get approval for the MLflow write. Then run the publisher with the saved credentials.
 
 ```sh
 uv run --no-project "$PUBLISHER" --logs "$LOG_JSON" --experiment "$EXPERIMENT"

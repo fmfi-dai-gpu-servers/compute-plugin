@@ -9,13 +9,15 @@ Use [Compute Hub → Ray Compute](https://hub.c.dai.fmph.uniba.sk/compute) for s
 
 A request for instructions calls for guidance. A request to run a workload calls for preparation and a separate approval of that exact workload. Use the runner in [Ray jobs](references/jobs.md) for all live Ray operations. Keep cluster changes in Compute Hub.
 
+Use the [credential setup guide](references/credentials.md) when Ray, MLflow, or S3 needs authentication. Lead with the local helper so users can save or renew credentials without exports. Give the user the command with its full installed path for the interactive setup. The helper's `status` command checks setup without exposing values. Keep project environment files and the saved credential file out of assistant inspection and job uploads.
+
 ## Submit one workload
 
 1. Confirm that the user has a Ready personal cluster. Identify the remote entrypoint and the minimum local files needed to run it.
 2. Exclude credentials, environment files, private configuration, and unrelated data. Select each project file explicitly. For sensitive data or a large dataset, use the platform storage path the workload already uses.
 3. Prepare the job offline. Show the cluster, submission ID, command, upload list, dependencies, and resource requests. Ask the user to approve this plan before calling `submit`.
 4. Submit once with the approved plan. If its files or settings change, prepare a new plan and get fresh approval. Return the submission ID and cluster URL immediately. Check status and logs only when the user asks.
-5. If Ray cannot confirm submission, give the prepared ID to the user. Check that ID on request before preparing another submission. Keep the token in the launch environment. Ask the user to renew it in Compute Hub when authentication fails.
+5. If Ray cannot confirm submission, give the prepared ID to the user. Check that ID on request before preparing another submission. If authentication fails, direct the user to renew the token in Compute Hub and rerun the Ray credential setup command.
 
 ## Inspect a run
 

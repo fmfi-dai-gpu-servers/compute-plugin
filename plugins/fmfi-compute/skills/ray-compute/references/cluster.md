@@ -21,8 +21,4 @@ Ray can accept pure-Python dependencies through a job runtime environment. A pip
 
 ## Connect the assistant
 
-1. Copy the **Shell** snippet from the Compute Hub token panel.
-2. Paste the snippet into a private terminal.
-3. Launch Codex or Claude Code from that terminal.
-
-The snippet exports `RAY_ADDRESS` and `RAY_AUTH_TOKEN`. Use the address for the Ready personal cluster. If the token expires, select **Renew now**. Copy the new snippet into the private terminal and relaunch the assistant. Keep the token out of chat, job code, uploaded files, and shell tracing.
+Save the personal cluster address and token from Compute Hub with the [local credential helper](credentials.md). The assistant can then prepare, submit, and inspect jobs in its current session. When the token expires, select **Renew now** in Compute Hub and run the Ray setup command again.

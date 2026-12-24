@@ -18,15 +18,14 @@ import sys
 import tempfile
 from uuid import uuid4
 
-PERSONAL_ADDRESS = re.compile(
-    r"https://ray-[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?\.c\.dai\.fmph\.uniba\.sk/?"
-)
+from fmfi_credentials import CredentialsError, PERSONAL_ADDRESS, load_settings
+
 JOB_ID = re.compile(r"[a-zA-Z0-9_-]+")
 PACKAGE = re.compile(r"([a-zA-Z0-9][a-zA-Z0-9_.-]*)(?:==[a-zA-Z0-9_.+-]+)?")
 PRIVATE_NAMES = {
     ".aws", ".azure", ".codex", ".claude", ".docker", ".git", ".gitignore",
     ".gnupg", ".kube", ".netrc", ".npmrc", ".pypirc", ".rayignore", ".ssh",
-    ".venv", "__pycache__", "credentials", "credentials.json", "secrets",
+    ".venv", "__pycache__", "credentials", "credentials.env", "credentials.json", "secrets",
     "venv",
 }
 PRIVATE_SUFFIXES = {".crt", ".key", ".p12", ".pem", ".pfx", ".ppk"}
@@ -40,18 +39,13 @@ class RequestDeadline(Exception):
     """Stop a stalled client operation."""
 
 
-def cluster_address():
-    address = os.environ.get("RAY_ADDRESS", "")
+def connection_settings(*, require_token=True):
+    address, token = load_settings("ray")
     if not PERSONAL_ADDRESS.fullmatch(address):
-        raise InputError("Export the personal cluster address from Compute Hub.")
-    return address.rstrip("/")
-
-
-def access_token():
-    token = os.environ.get("RAY_AUTH_TOKEN", "")
-    if not token or any(char.isspace() for char in token):
-        raise InputError("Export a current Ray token from Compute Hub in the launch shell.")
-    return token
+        raise InputError("Save the personal cluster address from Compute Hub with fmfi_credentials.py ray.")
+    if require_token and (not token or any(char.isspace() for char in token)):
+        raise InputError("Save a current Ray token from Compute Hub with fmfi_credentials.py ray.")
+    return address.rstrip("/"), token
 
 
 def upload_file(root, name):
@@ -86,7 +80,7 @@ def approval_id(plan):
 
 
 def prepare(args):
-    address = cluster_address()
+    address, _ = connection_settings(require_token=False)
     if not args.entrypoint.strip():
         raise InputError("Supply the command to run on Ray.")
     for package in args.pip:
@@ -147,9 +141,9 @@ def new_client(address, token):
 
 def submit(args):
     plan = read_plan(args.plan, args.approval)
-    if plan["address"] != cluster_address():
+    address, token = connection_settings()
+    if plan["address"] != address:
         raise InputError("The cluster address changed. Prepare the job again.")
-    token = access_token()
     with tempfile.TemporaryDirectory(prefix="fmfi-ray-") as directory:
         stage = Path(directory)
         for name, digest in plan["files"].items():
@@ -188,8 +182,7 @@ def submit(args):
 def inspect_job(args):
     if not JOB_ID.fullmatch(args.job_id):
         raise InputError("Supply a valid Ray submission ID.")
-    address = cluster_address()
-    token = access_token()
+    address, token = connection_settings()
     client = new_client(address, token)
     result = {"submission_id": args.job_id, "address": address}
     if args.action == "status":
@@ -215,7 +208,7 @@ def request_error(error):
     if status == 403:
         return InputError("Ray denied access. Check your account and personal cluster in Compute Hub.")
     if status == 401 or type(error).__name__ == "AuthenticationError":
-        return InputError("Ray rejected the credentials. Renew your token in Compute Hub.")
+        return InputError("Ray rejected the credentials. Renew your token in Compute Hub and run fmfi_credentials.py ray.")
     if status == 404:
         return InputError("Ray could not find the cluster or job. Check the cluster and submission ID.")
     if isinstance(error, RequestDeadline):
@@ -254,7 +247,7 @@ def main(argv=None):
             result = submit(args)
         else:
             result = inspect_job(args)
-    except InputError as error:
+    except (InputError, CredentialsError) as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 1
     except OSError as error:

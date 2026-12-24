@@ -12,6 +12,8 @@ SOURCE = (
     Path(__file__).resolve().parents[1]
     / "plugins/fmfi-compute/skills/ray-compute/scripts/publish_mlflow.py"
 )
+sys.path.insert(0, str(SOURCE.parent))
+import fmfi_credentials
 spec = importlib.util.spec_from_file_location("publish_mlflow", SOURCE)
 publisher = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(publisher)
@@ -20,6 +22,7 @@ spec.loader.exec_module(publisher)
 class PublishMlflowTest(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.config = directory
         self.logs = Path(directory) / "logs.json"
         self.summary = {
             "submission_id": "fmfi-test",
@@ -50,13 +53,29 @@ class PublishMlflowTest(unittest.TestCase):
     def test_local_client_uses_only_the_platform_tracking_endpoint(self):
         mlflow = ModuleType("mlflow")
         mlflow.MlflowClient = Mock()
-        with patch.dict(sys.modules, {"mlflow": mlflow}), patch.dict(os.environ, {}, clear=True):
+        with patch.dict(sys.modules, {"mlflow": mlflow}), patch.dict(
+            os.environ, {"XDG_CONFIG_HOME": self.config}, clear=True
+        ):
             with self.assertRaisesRegex(publisher.ResultError, "access token"):
                 publisher.mlflow_client()
             os.environ["MLFLOW_TRACKING_USERNAME"] = "mock-user"
             os.environ["MLFLOW_TRACKING_PASSWORD"] = "mock-password"
             os.environ["MLFLOW_TRACKING_URI"] = "https://ignored.invalid"
             publisher.mlflow_client()
+        mlflow.MlflowClient.assert_called_once_with(tracking_uri=publisher.TRACKING_URI)
+
+    def test_mlflow_client_uses_saved_credentials_without_shell_exports(self):
+        mlflow = ModuleType("mlflow")
+        mlflow.MlflowClient = Mock()
+        with patch.dict(sys.modules, {"mlflow": mlflow}), patch.dict(
+            os.environ, {"XDG_CONFIG_HOME": self.config}, clear=True
+        ):
+            fmfi_credentials.save_settings(
+                "mlflow", ("saved-user", "saved-token"), fmfi_credentials.credentials_path()
+            )
+            publisher.mlflow_client()
+            self.assertEqual(os.environ["MLFLOW_TRACKING_USERNAME"], "saved-user")
+            self.assertEqual(os.environ["MLFLOW_TRACKING_PASSWORD"], "saved-token")
         mlflow.MlflowClient.assert_called_once_with(tracking_uri=publisher.TRACKING_URI)
 
     def test_publish_links_the_ray_job_even_when_the_optional_artifact_fails(self):

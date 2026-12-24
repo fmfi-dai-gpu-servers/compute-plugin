@@ -13,18 +13,33 @@ For future runs, choose a prefix such as `results/<run-name>/`. Pass the input o
 
 ## Use an S3 client from your machine
 
-The platform's S3 endpoint is `https://storage.c.dai.fmph.uniba.sk`. Read the bucket, region, access key, and secret key in **Files → S3 Credentials**. Use the region displayed there. The credentials are separate from the Ray and MLflow tokens.
+The platform's S3 endpoint is `https://storage.c.dai.fmph.uniba.sk`. Save the bucket, region, access key, and secret key with [S3 credential setup](credentials.md#s3). Use the region displayed in Compute Hub.
 
-For an existing AWS CLI profile configured with those credentials, use:
+Set `FMFI_SCRIPTS` to the absolute path of the installed skill's `scripts/` directory, where `fmfi_credentials.py` lives. This local example uses the saved settings to list up to ten objects.
 
 ```sh
-aws --profile fmfi-compute --endpoint-url https://storage.c.dai.fmph.uniba.sk \
-  s3 cp ./summary.json "s3://$BUCKET/results/$RUN_NAME/summary.json"
+uv run --no-project --with boto3 python - "$FMFI_SCRIPTS" <<'PY'
+import sys
+import boto3
 
-aws --profile fmfi-compute --endpoint-url https://storage.c.dai.fmph.uniba.sk \
-  s3 cp "s3://$BUCKET/results/$RUN_NAME/summary.json" ./downloaded-summary.json
+sys.path.insert(0, sys.argv[1])
+from fmfi_credentials import load_settings
+
+bucket, region, access_key, secret_key = load_settings("s3")
+if not all((bucket, region, access_key, secret_key)):
+    raise SystemExit("Run fmfi_credentials.py s3 in your private terminal.")
+s3 = boto3.client(
+    "s3",
+    endpoint_url="https://storage.c.dai.fmph.uniba.sk",
+    region_name=region,
+    aws_access_key_id=access_key,
+    aws_secret_access_key=secret_key,
+)
+for obj in s3.list_objects_v2(Bucket=bucket, MaxKeys=10).get("Contents", []):
+    print(obj["Key"])
+PY
 ```
 
-Set `BUCKET` and `RUN_NAME` before using these commands. Enter the keys in a private terminal when configuring the profile. Keep the profile and keys out of project files and Ray uploads.
+Use `s3.download_file(bucket, object_key, local_path)` to download a known object, or `s3.upload_file(local_path, bucket, object_key)` to upload a local file. Confirm the paths and key before a transfer.
 
 If a workload needs S3 credentials on a worker, use its existing platform-approved credential setup. The plugin's submit command takes source files and runtime settings. Use the file browser or a local client for uploads and downloads that do not need to run in Ray.

@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -13,6 +14,8 @@ SOURCE = (
     Path(__file__).resolve().parents[1]
     / "plugins/fmfi-compute/skills/ray-compute/scripts/ray_jobs.py"
 )
+sys.path.insert(0, str(SOURCE.parent))
+import fmfi_credentials
 spec = importlib.util.spec_from_file_location("ray_jobs", SOURCE)
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
@@ -27,7 +30,9 @@ class RayJobsTest(unittest.TestCase):
         previous = Path.cwd()
         self.addCleanup(os.chdir, previous)
         os.chdir(directory)
-        self.enterContext(patch.dict(os.environ, {"RAY_ADDRESS": ADDRESS}, clear=True))
+        self.enterContext(patch.dict(
+            os.environ, {"RAY_ADDRESS": ADDRESS, "XDG_CONFIG_HOME": directory}, clear=True
+        ))
         self.client_factory = self.enterContext(patch.object(runner, "new_client"))
         self.client = self.client_factory.return_value
 
@@ -114,7 +119,7 @@ class RayJobsTest(unittest.TestCase):
 
     def test_missing_and_expired_credentials(self):
         prepared = self.prepare()
-        self.assertIn("Export a current Ray token", self.submit(prepared)[1]["error"])
+        self.assertIn("Save a current Ray token", self.submit(prepared)[1]["error"])
         self.client_factory.assert_not_called()
 
         os.environ["RAY_AUTH_TOKEN"] = TOKEN
@@ -122,6 +127,15 @@ class RayJobsTest(unittest.TestCase):
         _, result = self.submit(prepared)
         self.assertIn("Renew your token", result["error"])
         self.assertNotIn(TOKEN, result["error"])
+
+    def test_submit_with_saved_credentials_and_no_shell_exports(self):
+        os.environ.pop("RAY_ADDRESS")
+        fmfi_credentials.save_settings("ray", (ADDRESS, TOKEN), fmfi_credentials.credentials_path())
+        prepared = self.prepare()
+        job_id = prepared["plan"]["submission_id"]
+        self.client.submit_job.return_value = job_id
+        self.assertEqual(self.submit(prepared), (0, {"submission_id": job_id, "address": ADDRESS}))
+        self.client_factory.assert_called_once_with(ADDRESS, TOKEN)
 
     def test_ambiguous_submission_keeps_id_and_does_not_retry(self):
         prepared = self.prepare()

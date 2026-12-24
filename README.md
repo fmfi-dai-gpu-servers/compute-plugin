@@ -34,13 +34,23 @@ Start a new Claude Code session and use `/fmfi-compute:ray-compute`.
 
 1. Ask the assistant to help you get a personal Ray cluster.
 2. Sign in at [Compute Hub → Ray Compute](https://hub.c.dai.fmph.uniba.sk/compute) and provision the cluster.
-3. Copy the Compute Hub **Shell** snippet into a private terminal.
-4. Launch the assistant from that terminal in your workload folder.
+3. Save the Compute Hub cluster address and access token using [credential setup](plugins/fmfi-compute/skills/ray-compute/references/credentials.md).
+4. Open the assistant in your workload folder.
 5. Ask the assistant to prepare your workload and review the command, settings, and upload list.
 6. Approve the submission when the plan matches your intended run.
 7. Save the submission ID. Ask the assistant for status or logs when needed.
 
 The skill includes an [S3 guide](plugins/fmfi-compute/skills/ray-compute/references/storage.md) and an [MLflow guide](plugins/fmfi-compute/skills/ray-compute/references/mlflow.md). Ask it to help you publish a small Ray result to MLflow. The publisher sends the reviewed metrics from your local machine and keeps the MLflow token there.
+
+In a checkout of this repository, run the setup commands you need in your own terminal. For an installed plugin, ask the assistant for the exact command using the installed path.
+
+```sh
+python3.11 plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py ray
+python3.11 plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py mlflow
+python3.11 plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py s3
+```
+
+Each setup command creates or updates the private local `credentials.env`. Run the same command when you need to replace a token.
 
 ## Update an installed copy
 
