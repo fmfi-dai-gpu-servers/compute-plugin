@@ -5,6 +5,7 @@
   "author": {
     "name": "FMFI DAI Compute"
   },
+  "repository": "https://github.com/fmfi-dai-gpu-servers/compute-plugin",
   "skills": "./skills/",
   "interface": {
     "displayName": "FMFI Compute",

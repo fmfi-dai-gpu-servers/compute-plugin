@@ -4,5 +4,6 @@
   "description": "Set up FMFI Compute, submit approved Ray jobs, and find results.",
   "author": {
     "name": "FMFI DAI Compute"
-  }
+  },
+  "repository": "https://github.com/fmfi-dai-gpu-servers/compute-plugin"
 }

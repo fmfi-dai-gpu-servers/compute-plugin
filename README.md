@@ -6,10 +6,10 @@ Set up a personal Ray cluster in Compute Hub, submit a local workload with your 
 
 Use a current Codex CLI or Claude Code client. For local job operations, install Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-Run the install commands from this repository for a local preview. Set `MARKETPLACE_SOURCE` to the public GitLab clone URL after publication.
+Set the marketplace source to the public GitHub repository. To test a local checkout, set it to the absolute path of the repository instead.
 
 ```sh
-MARKETPLACE_SOURCE="$PWD"
+MARKETPLACE_SOURCE=https://github.com/fmfi-dai-gpu-servers/compute-plugin.git
 ```
 
 **Codex CLI**
@@ -44,7 +44,7 @@ To keep a file, make the workload save it to S3. Open it in [Compute Hub → Fil
 
 ## Pin a release
 
-Set `MARKETPLACE_SOURCE` to the public GitLab clone URL and `RELEASE_TAG` to a published tag. If the marketplace is already present, uninstall the plugin and remove the marketplace before adding the pinned source again.
+Set `MARKETPLACE_SOURCE` to the public GitHub clone URL and `RELEASE_TAG` to a published tag. If the marketplace is already present, uninstall the plugin and remove the marketplace before adding the pinned source again.
 
 ```sh
 codex plugin remove fmfi-compute@fmfi-dai-compute
