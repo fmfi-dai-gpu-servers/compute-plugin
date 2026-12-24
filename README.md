@@ -40,7 +40,25 @@ Start a new Claude Code session and use `/fmfi-compute:ray-compute`.
 6. Approve the submission when the plan matches your intended run.
 7. Save the submission ID. Ask the assistant for status or logs when needed.
 
-To keep a file, make the workload save it to S3. Open it in [Compute Hub → Files](https://hub.c.dai.fmph.uniba.sk/files). Open experiments that the workload logs in [MLflow](https://mlflow.c.dai.fmph.uniba.sk).
+The skill includes an [S3 guide](plugins/fmfi-compute/skills/ray-compute/references/storage.md) and an [MLflow guide](plugins/fmfi-compute/skills/ray-compute/references/mlflow.md). Ask it to help you publish a small Ray result to MLflow. The publisher sends the reviewed metrics from your local machine and keeps the MLflow token there.
+
+## Update an installed copy
+
+For Codex, refresh the marketplace and install the new version.
+
+```sh
+codex plugin marketplace upgrade fmfi-dai-compute
+codex plugin add fmfi-compute@fmfi-dai-compute
+```
+
+For Claude Code, update from the checkout where you installed the plugin. Use `--scope local` if you installed it only for that checkout.
+
+```sh
+claude plugin marketplace update fmfi-dai-compute
+claude plugin update fmfi-compute@fmfi-dai-compute
+```
+
+Start a new session to load the updated skill.
 
 ## Pin a release
 
@@ -64,4 +82,4 @@ claude plugin install fmfi-compute@fmfi-dai-compute
 
 Run `python3.11 -m unittest discover -s tests` and `claude plugin validate .` from the repository root. Install from this Git repository in both clients.
 
-Use a standard platform account and a personal cluster for the live check. Submit a small job in each client. Confirm that the first response gives the ID and that status and logs appear on request. For the result check, use a test workload that writes a small file to S3 and logs a metric to a permitted MLflow experiment. Confirm that the reported key and run ID match the output in Compute Hub and MLflow. Publish the release tag after these checks pass.
+Use a standard platform account and a personal cluster for the live check. Submit a small job in each client. Confirm that the first response gives the ID and that status and logs appear on request. Use the bundled MLflow workflow to publish a test metric to an existing writable experiment. Confirm that the returned run links to the metric and Ray submission ID. Verify result file retrieval in Compute Hub Files. Publish the release tag after these checks pass.

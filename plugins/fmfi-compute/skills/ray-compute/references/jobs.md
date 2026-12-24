@@ -11,6 +11,8 @@ python3.11 "$RUNNER" prepare --entrypoint 'python train.py' \
 
 Include one `--file` per necessary source or configuration file. Preserve relative paths. For a command that needs no project files, omit `--file`. Review the JSON plan with the user, including the target, command, files, dependencies, resources, and ID. Show each file name. File hashes bind the approval to the reviewed contents.
 
+For MLflow metrics, follow the [MLflow guide](mlflow.md) to add a short result line to the driver before the upload review. Use the local publisher after the job succeeds. For durable files, see [S3 storage](storage.md).
+
 Use `--pip PACKAGE` or `--pip PACKAGE==VERSION` once per compatible extra dependency. Use `--cpus` or `--gpus` for driver reservations. Keep GPU packages in the worker image. Keep tool credentials out of the entrypoint and the upload list.
 
 After explicit approval, pass the recorded `approval` value as `$APPROVAL`. Use the pinned Ray SDK through the runner's inline `uv` metadata.
