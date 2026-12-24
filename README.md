@@ -8,14 +8,10 @@ Use a current Codex CLI or Claude Code client. For local job operations, install
 
 Set the marketplace source to the public GitHub repository. To test a local checkout, set it to the absolute path of the repository instead.
 
-```sh
-MARKETPLACE_SOURCE=https://github.com/fmfi-dai-gpu-servers/compute-plugin.git
-```
-
 **Codex CLI**
 
 ```sh
-codex plugin marketplace add "$MARKETPLACE_SOURCE"
+codex plugin marketplace add "https://github.com/fmfi-dai-gpu-servers/compute-plugin.git"
 codex plugin add fmfi-compute@fmfi-dai-compute
 ```
 
@@ -24,7 +20,7 @@ Start a new Codex session and ask it to use the FMFI Ray Compute skill.
 **Claude Code**
 
 ```sh
-claude plugin marketplace add "$MARKETPLACE_SOURCE"
+claude plugin marketplace add "https://github.com/fmfi-dai-gpu-servers/compute-plugin.git"
 claude plugin install fmfi-compute@fmfi-dai-compute
 ```
 
