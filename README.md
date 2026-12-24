@@ -1,0 +1,67 @@
+# FMFI Compute plugin
+
+Set up a personal Ray cluster in Compute Hub, submit a local workload with your approval, and check its job status or logs. The plugin also helps you find the files and experiments your workload saves.
+
+## Install
+
+Use a current Codex CLI or Claude Code client. For local job operations, install Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+Run the install commands from this repository for a local preview. Set `MARKETPLACE_SOURCE` to the public GitLab clone URL after publication.
+
+```sh
+MARKETPLACE_SOURCE="$PWD"
+```
+
+**Codex CLI**
+
+```sh
+codex plugin marketplace add "$MARKETPLACE_SOURCE"
+codex plugin add fmfi-compute@fmfi-dai-compute
+```
+
+Start a new Codex session and ask it to use the FMFI Ray Compute skill.
+
+**Claude Code**
+
+```sh
+claude plugin marketplace add "$MARKETPLACE_SOURCE"
+claude plugin install fmfi-compute@fmfi-dai-compute
+```
+
+Start a new Claude Code session and use `/fmfi-compute:ray-compute`.
+
+## Start a job
+
+1. Ask the assistant to help you get a personal Ray cluster.
+2. Sign in at [Compute Hub → Ray Compute](https://hub.c.dai.fmph.uniba.sk/compute) and provision the cluster.
+3. Copy the Compute Hub **Shell** snippet into a private terminal.
+4. Launch the assistant from that terminal in your workload folder.
+5. Ask the assistant to prepare your workload and review the command, settings, and upload list.
+6. Approve the submission when the plan matches your intended run.
+7. Save the submission ID. Ask the assistant for status or logs when needed.
+
+To keep a file, make the workload save it to S3. Open it in [Compute Hub → Files](https://hub.c.dai.fmph.uniba.sk/files). Open experiments that the workload logs in [MLflow](https://mlflow.c.dai.fmph.uniba.sk).
+
+## Pin a release
+
+Set `MARKETPLACE_SOURCE` to the public GitLab clone URL and `RELEASE_TAG` to a published tag. If the marketplace is already present, uninstall the plugin and remove the marketplace before adding the pinned source again.
+
+```sh
+codex plugin remove fmfi-compute@fmfi-dai-compute
+codex plugin marketplace remove fmfi-dai-compute
+codex plugin marketplace add "$MARKETPLACE_SOURCE" --ref "$RELEASE_TAG"
+codex plugin add fmfi-compute@fmfi-dai-compute
+```
+
+```sh
+claude plugin uninstall fmfi-compute@fmfi-dai-compute
+claude plugin marketplace remove fmfi-dai-compute
+claude plugin marketplace add "$MARKETPLACE_SOURCE#$RELEASE_TAG"
+claude plugin install fmfi-compute@fmfi-dai-compute
+```
+
+## Verify a release
+
+Run `python3.11 -m unittest discover -s tests` and `claude plugin validate .` from the repository root. Install from this Git repository in both clients.
+
+Use a standard platform account and a personal cluster for the live check. Submit a small job in each client. Confirm that the first response gives the ID and that status and logs appear on request. For the result check, use a test workload that writes a small file to S3 and logs a metric to a permitted MLflow experiment. Confirm that the reported key and run ID match the output in Compute Hub and MLflow. Publish the release tag after these checks pass.

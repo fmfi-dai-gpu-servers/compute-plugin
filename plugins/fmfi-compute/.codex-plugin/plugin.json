@@ -1,0 +1,16 @@
+{
+  "name": "fmfi-compute",
+  "version": "0.1.0",
+  "description": "Set up FMFI Compute, submit approved Ray jobs, and find results.",
+  "author": {
+    "name": "FMFI DAI Compute"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "FMFI Compute",
+    "shortDescription": "Run and inspect jobs on FMFI Compute",
+    "longDescription": "Set up a Ray cluster in Compute Hub, submit an approved workload, and find its logs and results.",
+    "developerName": "FMFI DAI Compute",
+    "category": "Developer Tools"
+  }
+}

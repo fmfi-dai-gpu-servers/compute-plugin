@@ -1,0 +1,14 @@
+{
+  "name": "fmfi-dai-compute",
+  "description": "Tools for users of the FMFI DAI Compute platform.",
+  "owner": {
+    "name": "FMFI DAI Compute"
+  },
+  "plugins": [
+    {
+      "name": "fmfi-compute",
+      "description": "Set up FMFI Compute, submit approved Ray jobs, and find results.",
+      "source": "./plugins/fmfi-compute"
+    }
+  ]
+}
