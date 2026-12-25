@@ -1,7 +1,3 @@
-# /// script
-# requires-python = "==3.11.*"
-# dependencies = ["ray[default]==2.59.0"]
-# ///
 """Prepare, submit, and inspect jobs on an FMFI personal Ray cluster."""
 
 import argparse
@@ -131,7 +127,7 @@ def new_client(address, token):
     try:
         from ray.job_submission import JobSubmissionClient
     except ImportError:
-        raise InputError("Use uv run with the runner's pinned Ray SDK dependency.") from None
+        raise InputError(f"Cannot load the Ray SDK. Check ray[default]==2.59.0 in {sys.executable}.") from None
 
     logging.getLogger("ray.dashboard.modules.dashboard_sdk").setLevel(logging.CRITICAL)
     return JobSubmissionClient(

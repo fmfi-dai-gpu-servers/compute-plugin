@@ -1,7 +1,3 @@
-# /// script
-# requires-python = "==3.11.*"
-# dependencies = ["mlflow-skinny==3.17.1"]
-# ///
 """Publish a reviewed Ray result from a local machine to FMFI MLflow."""
 
 import argparse
@@ -64,7 +60,10 @@ def mlflow_client():
     os.environ.pop("MLFLOW_TRACKING_TOKEN", None)
     os.environ.update(zip(FIELDS["mlflow"], credentials))
     os.environ["MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT"] = "true"
-    from mlflow import MlflowClient
+    try:
+        from mlflow import MlflowClient
+    except ImportError:
+        raise ResultError(f"Cannot load the MLflow SDK. Check mlflow-skinny==3.17.1 in {sys.executable}.") from None
 
     return MlflowClient(tracking_uri=TRACKING_URI)
 
