@@ -11,6 +11,14 @@ A request for instructions calls for guidance. A request to run a workload calls
 
 Use the [credential setup guide](references/credentials.md) when Ray, MLflow, or S3 needs authentication. Lead with the local helper so users can save or renew credentials without exports. Give the user the command with its full installed path for the interactive setup. The helper's `status` command checks setup without exposing values. Keep project environment files and the saved credential file out of assistant inspection and job uploads.
 
+## Select local Python
+
+Use the user's selected Python 3.11 or newer on Linux or macOS. In the guides, `FMFI_PYTHON` is the path or name of that executable, including Python in a virtual environment or managed by uv. If the user has not selected Python, check the active environment or `python3`, then other installed Python executables if needed. If uv is already installed, you can use `uv python find --no-python-downloads '>=3.11'` to locate an installed interpreter. Run the returned executable directly.
+
+Resolve `CHECK` to the absolute path of `scripts/check_requirements.py` in the installed skill. Run `"$FMFI_PYTHON" "$CHECK"` to check the Python version. For Ray submit, status, or logs, add `ray`. For MLflow publishing, add `mlflow`. For the local S3 client example, add `s3`. Credential operations, job preparation, and MLflow preview need only the version check. An SDK check reads local package metadata without importing the SDK.
+
+If a requirement is missing, tell the user what is needed and identify the selected interpreter. Let the user install it from a source they trust or point you to an environment that already has it. Do not download or install Python or packages on the user's behalf. Use direct Python invocations so the selected environment is used as is.
+
 ## Submit one workload
 
 1. Confirm that the user has a Ready personal cluster. Identify the remote entrypoint and the minimum local files needed to run it.

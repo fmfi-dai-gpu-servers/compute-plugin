@@ -32,24 +32,24 @@ Use finite numeric metrics and scalar parameters. Keep the line short so it fits
 
 Resolve `ray_jobs.py` and `publish_mlflow.py` under the installed skill's `scripts/` directory. Set `RUNNER` and `PUBLISHER` to their absolute paths. Set `JOB_ID` to the Ray submission ID and `EXPERIMENT` to the exact name of an existing writable experiment.
 
-Check that the job succeeded. With Ray setup complete, save the runner's log response to a private temporary file.
+Check that the job succeeded. With [Ray setup and its SDK check](jobs.md) complete, save the runner's log response to a private temporary file.
 
 ```sh
-uv run --no-project "$RUNNER" status "$JOB_ID"
+"$FMFI_PYTHON" "$RUNNER" status "$JOB_ID"
 LOG_JSON=$(mktemp)
-uv run --no-project "$RUNNER" logs "$JOB_ID" > "$LOG_JSON"
+"$FMFI_PYTHON" "$RUNNER" logs "$JOB_ID" > "$LOG_JSON"
 ```
 
 Preview the data and target. This command uses local Python and makes zero requests.
 
 ```sh
-python3.11 "$PUBLISHER" --logs "$LOG_JSON" --experiment "$EXPERIMENT" --preview
+"$FMFI_PYTHON" "$PUBLISHER" --logs "$LOG_JSON" --experiment "$EXPERIMENT" --preview
 ```
 
-If the user asks the assistant to publish, show the experiment and the exact metrics and parameters first. Get approval for the MLflow write. Then run the publisher with the saved credentials.
+Publishing requires `mlflow-skinny==3.17.1` in the selected Python environment. Run `"$FMFI_PYTHON" "$CHECK" mlflow`, where `CHECK` is the absolute path to the skill's `scripts/check_requirements.py`. If the user asks the assistant to publish, show the experiment and the exact metrics and parameters first. Get approval for the MLflow write. Then run the publisher with the saved credentials.
 
 ```sh
-uv run --no-project "$PUBLISHER" --logs "$LOG_JSON" --experiment "$EXPERIMENT"
+"$FMFI_PYTHON" "$PUBLISHER" --logs "$LOG_JSON" --experiment "$EXPERIMENT"
 ```
 
 Add `--run-name NAME` to both commands to set a custom run name. Add `--log-summary` to both commands to also store the reviewed data as `ray-summary.json`. The publisher gives the run ID and direct run URL. If artifact storage rejects the summary, use the same URL to find the metrics and parameters.

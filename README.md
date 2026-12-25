@@ -4,7 +4,16 @@ Set up a personal Ray cluster in Compute Hub, submit a local workload with your 
 
 ## Install
 
-Use a current Codex CLI or Claude Code client. For local job operations, install Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Use a current Codex CLI or Claude Code client. The local tools run on Python 3.11 or newer on Linux and macOS. Set `FMFI_PYTHON` to the Python executable you want to use, including one in a virtual environment or managed by uv. The examples below use `FMFI_PYTHON=python3`.
+
+| Operation | Additional local requirement |
+| --- | --- |
+| Credential setup and status, Ray job preparation, MLflow preview | Python standard library only |
+| Ray submit, status, and logs | `ray[default]==2.59.0` |
+| MLflow publishing | `mlflow-skinny==3.17.1` |
+| Local S3 example | `boto3` |
+
+Install any required SDK yourself in the selected Python environment using a package source you trust. The plugin checks installed packages locally and does not download Python or SDKs. SDK availability depends on the selected Python version and platform.
 
 Set the marketplace source to the public GitHub repository. To test a local checkout, set it to the absolute path of the repository instead.
 
@@ -41,9 +50,10 @@ The skill includes an [S3 guide](plugins/fmfi-compute/skills/ray-compute/referen
 In a checkout of this repository, run the setup commands you need in your own terminal. For an installed plugin, ask the assistant for the exact command using the installed path.
 
 ```sh
-python3.11 plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py ray
-python3.11 plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py mlflow
-python3.11 plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py s3
+FMFI_PYTHON=python3
+"$FMFI_PYTHON" plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py ray
+"$FMFI_PYTHON" plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py mlflow
+"$FMFI_PYTHON" plugins/fmfi-compute/skills/ray-compute/scripts/fmfi_credentials.py s3
 ```
 
 Each setup command creates or updates the private local `credentials.env`. Run the same command when you need to replace a token.
@@ -86,6 +96,6 @@ claude plugin install fmfi-compute@fmfi-dai-compute
 
 ## Verify a release
 
-Run `python3.11 -m unittest discover -s tests` and `claude plugin validate .` from the repository root. Install from this Git repository in both clients.
+Run `python3 -m unittest discover -s tests` and `claude plugin validate .` from the repository root. Install from this Git repository in both clients.
 
 Use a standard platform account and a personal cluster for the live check. Submit a small job in each client. Confirm that the first response gives the ID and that status and logs appear on request. Use the bundled MLflow workflow to publish a test metric to an existing writable experiment. Confirm that the returned run links to the metric and Ray submission ID. Verify result file retrieval in Compute Hub Files. Publish the release tag after these checks pass.

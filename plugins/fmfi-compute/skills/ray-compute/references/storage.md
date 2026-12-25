@@ -17,8 +17,10 @@ The platform's S3 endpoint is `https://storage.c.dai.fmph.uniba.sk`. Save the bu
 
 Set `FMFI_SCRIPTS` to the absolute path of the installed skill's `scripts/` directory, where `fmfi_credentials.py` lives. This local example uses the saved settings to list up to ten objects.
 
+The example requires `boto3` in the selected Python environment. Run `"$FMFI_PYTHON" "$FMFI_SCRIPTS/check_requirements.py" s3` before running it.
+
 ```sh
-uv run --no-project --with boto3 python - "$FMFI_SCRIPTS" <<'PY'
+"$FMFI_PYTHON" - "$FMFI_SCRIPTS" <<'PY'
 import sys
 import boto3
 
