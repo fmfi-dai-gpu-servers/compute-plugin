@@ -12,7 +12,8 @@ If a different allocation has an active cluster, use Compute Hub to resolve the 
 ## Choose a worker shape
 
 - Set CPU and memory per worker. Use the preview to see how many workers fit under the current quota, including the head reservation.
-- Set GPU device slots per worker. Select a model when the workload requires one. Choose a fraction of a card or an exact amount of GPU memory.
+- For a CPU-only cluster, set **GPU type / worker** to **None (CPU only)** when the option is available. Leave the job driver's GPU request blank and omit GPU requests from tasks and actors.
+- For a GPU cluster, set GPU device slots per worker. Choose **Any available model** or a specific model, then select a fraction of a card or an exact amount of GPU memory.
 - Use the live quota and model inventory. Pending capacity can delay workers even when the shape fits the quota.
 - Choose an image from the Worker image catalog. Use an image with the workload's required PyTorch and CUDA stack. Changing the image restarts workers.
 - Set driver resources separately in the job. Ray tasks and actors request their own resources in code. For a CPU smoke job, omit GPU requests.
