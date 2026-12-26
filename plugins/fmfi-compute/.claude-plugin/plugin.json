@@ -1,6 +1,6 @@
 {
   "name": "fmfi-compute",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Set up FMFI Compute, submit approved Ray jobs, and find results.",
   "author": {
     "name": "FMFI DAI Compute"
