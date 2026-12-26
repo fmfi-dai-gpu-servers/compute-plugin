@@ -2,6 +2,8 @@
 
 Set up a personal Ray cluster in Compute Hub, submit a local workload with your approval, and check its job status or logs. The plugin also helps you find the files and experiments your workload saves.
 
+The assistant can link to the relevant Compute Hub walkthrough or example as you work. Sign in to browse the [Compute Hub guides](https://hub.c.dai.fmph.uniba.sk/guides) and [examples](https://hub.c.dai.fmph.uniba.sk/examples).
+
 ## Install
 
 Use a current Codex CLI or Claude Code client. The local tools run on Python 3.11 or newer on Linux and macOS. Set `FMFI_PYTHON` to the Python executable you want to use, including one in a virtual environment or managed by uv. The examples below use `FMFI_PYTHON=python3`.
